@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
 import User from "../models/User";
 
 // Login user
@@ -37,7 +38,21 @@ export const login = async (req: Request, res: Response): Promise<void> => {
       return;
     }
 
-    // Set session
+    // Generate JWT token
+    const secretKey = process.env.SECRET_KEY || "$#234j&h2@|Ie7&";
+    const token = jwt.sign(
+      {
+        id: user._id,
+        email: user.email,
+        role: user.role,
+      },
+      secretKey,
+      {
+        expiresIn: "1d",
+      }
+    );
+
+    // Set session (for backward compatibility)
     (req.session as any).user = {
       id: user._id,
       email: user.email,
@@ -53,6 +68,7 @@ export const login = async (req: Request, res: Response): Promise<void> => {
           email: user.email,
           role: user.role,
         },
+        token,
       },
     });
   } catch (error) {
@@ -67,9 +83,10 @@ export const login = async (req: Request, res: Response): Promise<void> => {
 //   Get current user
 export const getMe = async (req: Request, res: Response): Promise<void> => {
   try {
-    const sessionUser = (req.session as any)?.user;
+    // Try to get user from request (set by JWT middleware or session)
+    const user = (req as any).user;
 
-    if (!sessionUser) {
+    if (!user) {
       res.status(401).json({
         success: false,
         message: "Not authenticated",
@@ -79,7 +96,7 @@ export const getMe = async (req: Request, res: Response): Promise<void> => {
 
     res.status(200).json({
       success: true,
-      data: sessionUser,
+      data: user,
     });
   } catch (error) {
     res.status(500).json({

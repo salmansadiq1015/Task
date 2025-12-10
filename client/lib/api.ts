@@ -1,6 +1,8 @@
 import axios from "axios";
+import Cookies from "js-cookie";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api";
+const TOKEN_COOKIE_NAME = "token";
 
 const api = axios.create({
   baseURL: API_URL,
@@ -9,6 +11,22 @@ const api = axios.create({
     "Content-Type": "application/json",
   },
 });
+
+// Add request interceptor to include JWT token in headers
+api.interceptors.request.use(
+  (config) => {
+    if (typeof window !== "undefined") {
+      const token = Cookies.get(TOKEN_COOKIE_NAME);
+      if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+      }
+    }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
 
 // Add response interceptor for better error handling
 api.interceptors.response.use(
@@ -32,6 +50,10 @@ api.interceptors.response.use(
           "The requested resource was not found. Please check the URL.";
         break;
       case 401:
+        // Clear token on 401 (unauthorized)
+        if (typeof window !== "undefined") {
+          Cookies.remove("token", { path: "/" });
+        }
         error.userMessage =
           data?.message ||
           "Invalid credentials. Please check your email and password.";
@@ -78,6 +100,7 @@ export interface LoginResponse {
   message: string;
   data: {
     user: User;
+    token?: string; // JWT token
   };
 }
 

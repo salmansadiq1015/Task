@@ -5,10 +5,9 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.logout = exports.getMe = exports.login = void 0;
 const bcryptjs_1 = __importDefault(require("bcryptjs"));
+const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
 const User_1 = __importDefault(require("../models/User"));
-// @desc    Login user
-// @route   POST /api/login
-// @access  Public
+// Login user
 const login = async (req, res) => {
     try {
         const { email, password } = req.body;
@@ -37,7 +36,16 @@ const login = async (req, res) => {
             });
             return;
         }
-        // Set session
+        // Generate JWT token
+        const secretKey = process.env.SECRET_KEY || "$#234j&h2@|Ie7&";
+        const token = jsonwebtoken_1.default.sign({
+            id: user._id,
+            email: user.email,
+            role: user.role,
+        }, secretKey, {
+            expiresIn: "1d",
+        });
+        // Set session (for backward compatibility)
         req.session.user = {
             id: user._id,
             email: user.email,
@@ -52,6 +60,7 @@ const login = async (req, res) => {
                     email: user.email,
                     role: user.role,
                 },
+                token,
             },
         });
     }
@@ -64,13 +73,12 @@ const login = async (req, res) => {
     }
 };
 exports.login = login;
-// @desc    Get current user
-// @route   GET /api/auth/me
-// @access  Private
+//   Get current user
 const getMe = async (req, res) => {
     try {
-        const sessionUser = req.session?.user;
-        if (!sessionUser) {
+        // Try to get user from request (set by JWT middleware or session)
+        const user = req.user;
+        if (!user) {
             res.status(401).json({
                 success: false,
                 message: "Not authenticated",
@@ -79,7 +87,7 @@ const getMe = async (req, res) => {
         }
         res.status(200).json({
             success: true,
-            data: sessionUser,
+            data: user,
         });
     }
     catch (error) {
@@ -91,19 +99,12 @@ const getMe = async (req, res) => {
     }
 };
 exports.getMe = getMe;
-// @desc    Logout user
-// @route   POST /api/logout
-// @access  Private
+//  Logout user
 const logout = async (req, res) => {
     try {
+        const cookieName = "connect.sid";
         req.session.destroy((err) => {
-            if (err) {
-                res.status(500).json({
-                    success: false,
-                    message: "Error during logout",
-                });
-                return;
-            }
+            res.clearCookie(cookieName);
             res.status(200).json({
                 success: true,
                 message: "Logout successful",
@@ -111,10 +112,10 @@ const logout = async (req, res) => {
         });
     }
     catch (error) {
-        res.status(500).json({
-            success: false,
-            message: "Error during logout",
-            error: error instanceof Error ? error.message : "Unknown error",
+        res.clearCookie("connect.sid");
+        res.status(200).json({
+            success: true,
+            message: "Logout successful",
         });
     }
 };

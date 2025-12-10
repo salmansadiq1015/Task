@@ -9,6 +9,6 @@ const auth_1 = require("../middleware/auth");
 const router = express_1.default.Router();
 router.post("/login", authController_1.login);
 router.get("/me", auth_1.protect, authController_1.getMe);
-router.post("/logout", auth_1.protect, authController_1.logout);
+router.post("/logout", authController_1.logout);
 exports.default = router;
 //# sourceMappingURL=authRoutes.js.map

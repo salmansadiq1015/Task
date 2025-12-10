@@ -35,6 +35,7 @@ export default function ProductsPage() {
   } = useQuery({
     queryKey: ["products"],
     queryFn: () => productsAPI.getAll(),
+    enabled: !!user && !loading, // Only fetch when user is authenticated
   });
 
   const handleViewDetails = (product: Product) => {

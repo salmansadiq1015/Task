@@ -4,6 +4,7 @@ import React, { createContext, useContext, useState, useEffect } from "react";
 import { authAPI, User } from "@/lib/api";
 import { useRouter } from "next/navigation";
 import { AxiosError } from "axios";
+import Cookies from "js-cookie";
 
 interface AuthContextType {
   user: User | null;
@@ -28,11 +29,30 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const checkAuth = async () => {
     try {
+      // Check if token exists in cookies
+      if (typeof window !== "undefined") {
+        const token = Cookies.get("token");
+        if (!token) {
+          setUser(null);
+          setLoading(false);
+          return;
+        }
+      }
       const response = await authAPI.getMe();
       if (response.success) {
         setUser(response.data);
+      } else {
+        // If auth fails, remove token
+        if (typeof window !== "undefined") {
+          Cookies.remove("token");
+        }
+        setUser(null);
       }
     } catch {
+      // If auth fails, remove token
+      if (typeof window !== "undefined") {
+        Cookies.remove("token");
+      }
       setUser(null);
     } finally {
       setLoading(false);
@@ -44,6 +64,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       const response = await authAPI.login(email, password);
       if (response.success) {
         setUser(response.data.user);
+        // Store JWT token in cookies if provided
+        if (response.data.token) {
+          Cookies.set("token", response.data.token, {
+            expires: 1,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax", // Changed from "strict" to "lax" for better compatibility
+            path: "/",
+          });
+        }
+        // Small delay to ensure cookie is set before redirect
+        await new Promise((resolve) => setTimeout(resolve, 100));
         router.push("/products");
       }
     } catch (error) {
@@ -70,6 +101,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     } finally {
       // Always clear local state and redirect, even if API call fails
       setUser(null);
+      // Remove JWT token from cookies
+      if (typeof window !== "undefined") {
+        Cookies.remove("token", { path: "/" });
+      }
       router.push("/login");
     }
   };

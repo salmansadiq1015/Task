@@ -63,16 +63,16 @@ app.use((0, express_session_1.default)({
     },
 }));
 // API Routes
+console.log("📋 Registering API Routes...");
 app.use("/api/v1/products", productRoutes_1.default);
 app.use("/api/v1/auth", authRoutes_1.default);
-// Debug: Log registered routes
-console.log("📋 Registered API Routes:");
-console.log("  - POST /api/v1/auth/login");
-console.log("  - GET /api/v1/auth/me");
-console.log("  - POST /api/v1/auth/logout");
-console.log("  - GET /api/v1/products");
-console.log("  - GET /api/v1/products/:id");
-console.log("  - POST /api/v1/products");
+console.log("✅ Routes registered:");
+console.log("   POST /api/v1/auth/login");
+console.log("   GET  /api/v1/auth/me");
+console.log("   POST /api/v1/auth/logout");
+console.log("   GET  /api/v1/products");
+console.log("   GET  /api/v1/products/:id");
+console.log("   POST /api/v1/products");
 // Health check endpoint
 app.get("/health", (req, res) => {
     res.json({ status: "ok", message: "Server is running" });

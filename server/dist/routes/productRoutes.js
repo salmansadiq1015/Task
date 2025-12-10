@@ -9,8 +9,8 @@ const auth_1 = require("../middleware/auth");
 const router = express_1.default.Router();
 router
     .route("/")
-    .get(productController_1.getProducts)
+    .get(auth_1.protect, productController_1.getProducts)
     .post(auth_1.protect, auth_1.restrictToAdmin, productController_1.createProduct);
-router.route("/:id").get(productController_1.getProduct);
+router.route("/:id").get(auth_1.protect, productController_1.getProduct);
 exports.default = router;
 //# sourceMappingURL=productRoutes.js.map

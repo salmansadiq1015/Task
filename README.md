@@ -214,14 +214,16 @@ Task/
 
 ## 🔒 Security Features
 
-- Session-based authentication with secure cookies
-- Protected API routes (all product routes require authentication)
-- Role-based access control (RBAC) for admin features
-- Password hashing with bcrypt
-- CORS configuration
-- Input validation and sanitization
-- Centralized error handling to prevent information leakage
-- Protected frontend routes with automatic redirects
+- **JWT Authentication**: JSON Web Tokens for stateless authentication
+- **Session-based authentication**: Fallback session support for backward compatibility
+- **Protected API routes**: All product routes require authentication
+- **Role-based access control (RBAC)**: Admin-only features protected
+- **Password hashing**: Secure password storage using bcrypt
+- **Token expiration**: JWT tokens expire after 7 days
+- **CORS configuration**: Secure cross-origin resource sharing
+- **Input validation and sanitization**: Prevents malicious input
+- **Centralized error handling**: Prevents information leakage
+- **Protected frontend routes**: Automatic redirects for unauthenticated users
 
 ## 🧪 Testing
 
@@ -244,9 +246,12 @@ npm test
 MONGO_URI=mongodb://localhost:27017/ecommerce
 PORT=8080
 NODE_ENV=development
-SESSION_SECRET=your-secret-key-here
+SESSION_SECRET=your-session-secret-key-here
+SECRET_KEY=your-jwt-secret-key-here
 CLIENT_URL=http://localhost:3000
 ```
+
+**Note**: `SECRET_KEY` is used for JWT token signing. Use a strong, random secret key in production.
 
 ### Client (.env.local)
 ```
@@ -362,5 +367,5 @@ Full-Stack Developer Assignment
 - ✅ Password hashing with bcrypt
 - ✅ Secure cookie handling
 
-**Note**: This is a demonstration project. In production, consider implementing JWT tokens, rate limiting, CSRF protection, and additional security measures.
+**Note**: This is a demonstration project. The application now uses JWT tokens for authentication. In production, consider implementing rate limiting, CSRF protection, token refresh mechanisms, and additional security measures.
 
