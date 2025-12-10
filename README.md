@@ -23,11 +23,14 @@ A modern, beautiful, and fully-featured e-commerce application built with Next.j
 - **Dark Mode Support**: Built-in dark mode compatibility
 
 ### Backend
-- **RESTful API**: Complete REST API with TypeScript
+- **RESTful API**: Complete REST API with TypeScript (versioned: `/api/v1/`)
 - **MongoDB Integration**: NoSQL database with Mongoose ODM
 - **Session Management**: Express sessions with MongoDB store
 - **Authentication Middleware**: Protected routes and role-based access
+- **Password Hashing**: Secure password storage using bcrypt
+- **Database Seeding**: Automated seed script for initial data
 - **Type Safety**: Full TypeScript implementation
+- **Error Handling**: Comprehensive error handling with meaningful messages
 
 ## 🛠️ Tech Stack
 
@@ -40,6 +43,9 @@ A modern, beautiful, and fully-featured e-commerce application built with Next.j
 - **React Query** - Data fetching and caching
 - **React Hook Form** - Form management
 - **Zod** - Schema validation
+- **Axios** - HTTP client with interceptors
+- **React Hot Toast** - Toast notifications
+- **Local Storage** - Cart persistence
 
 ### Backend
 - **Node.js** - Runtime environment
@@ -48,6 +54,9 @@ A modern, beautiful, and fully-featured e-commerce application built with Next.j
 - **MongoDB** - NoSQL database
 - **Mongoose** - ODM for MongoDB
 - **Express Session** - Session management
+- **bcrypt** - Password hashing
+- **Nodemon** - Development auto-reload
+- **ts-node** - TypeScript execution
 
 ## 📋 Prerequisites
 
@@ -85,7 +94,7 @@ npm run seed
 npm run dev
 ```
 
-The backend will run on `http://localhost:5000`
+The backend will run on `http://localhost:8080` (or the port specified in your `.env` file)
 
 ### 3. Frontend Setup
 
@@ -99,7 +108,7 @@ npm install
 cp .env.example .env.local
 
 # Update .env.local if needed
-# NEXT_PUBLIC_API_URL=http://localhost:5000/api
+# NEXT_PUBLIC_API_URL=http://localhost:8080/api
 
 # Start the development server
 npm run dev
@@ -123,15 +132,19 @@ The frontend will run on `http://localhost:3000`
 
 ### API Endpoints
 
+All API endpoints are versioned under `/api/v1/`:
+
 #### Products
-- `GET /api/products` - Get all products
-- `GET /api/products/:id` - Get single product
-- `POST /api/products` - Create product (Admin only)
+- `GET /api/v1/products` - Get all products (Protected)
+- `GET /api/v1/products/:id` - Get single product (Protected)
+- `POST /api/v1/products` - Create product (Admin only, Protected)
 
 #### Authentication
-- `POST /api/auth/login` - Login user
-- `GET /api/auth/me` - Get current user
-- `POST /api/auth/logout` - Logout user
+- `POST /api/v1/auth/login` - Login user
+- `GET /api/v1/auth/me` - Get current user (Protected)
+- `POST /api/v1/auth/logout` - Logout user
+
+**Note**: Protected routes require authentication. Unauthenticated requests will receive a 401 error.
 
 ## 📁 Project Structure
 
@@ -163,19 +176,26 @@ Task/
 │   │   ├── login/
 │   │   │   └── page.tsx        # Login page
 │   │   ├── products/
-│   │   │   └── page.tsx        # Products listing page
-│   │   ├── layout.tsx
+│   │   │   ├── page.tsx        # Products listing page
+│   │   │   └── layout.tsx      # Products layout with header
+│   │   ├── layout.tsx          # Root layout
 │   │   ├── page.tsx            # Home/redirect page
 │   │   └── globals.css
 │   ├── components/
 │   │   ├── ui/                 # shadcn/ui components
-│   │   ├── ProductCard.tsx
-│   │   ├── ProductModal.tsx
-│   │   └── AddProductForm.tsx
+│   │   ├── Header.tsx          # App header with cart and user info
+│   │   ├── Cart.tsx            # Shopping cart drawer
+│   │   ├── ProductCard.tsx     # Product card component
+│   │   ├── ProductModal.tsx    # Product detail modal
+│   │   ├── AddProductForm.tsx  # Admin add product form
+│   │   ├── ProductCardSkeleton.tsx
+│   │   ├── ProductModalSkeleton.tsx
+│   │   └── CartItemSkeleton.tsx
 │   ├── contexts/
-│   │   └── AuthContext.tsx      # Authentication context
+│   │   ├── AuthContext.tsx      # Authentication context
+│   │   └── CartContext.tsx      # Shopping cart context
 │   ├── lib/
-│   │   ├── api.ts              # API client
+│   │   ├── api.ts              # API client with interceptors
 │   │   └── utils.ts
 │   └── package.json
 │
@@ -189,15 +209,19 @@ Task/
 - **Spacing**: Consistent spacing system using Tailwind
 - **Animations**: Smooth, purposeful animations using Framer Motion
 - **Responsive**: Mobile-first approach with breakpoints
+- **Loading States**: Skeleton loaders for better UX
+- **Interactions**: Hover effects, transitions, and micro-interactions
 
 ## 🔒 Security Features
 
-- Session-based authentication
-- Protected API routes
-- Role-based access control (RBAC)
+- Session-based authentication with secure cookies
+- Protected API routes (all product routes require authentication)
+- Role-based access control (RBAC) for admin features
+- Password hashing with bcrypt
 - CORS configuration
 - Input validation and sanitization
-- Helmet.js for security headers
+- Centralized error handling to prevent information leakage
+- Protected frontend routes with automatic redirects
 
 ## 🧪 Testing
 
@@ -218,7 +242,7 @@ npm test
 ### Server (.env)
 ```
 MONGO_URI=mongodb://localhost:27017/ecommerce
-PORT=5000
+PORT=8080
 NODE_ENV=development
 SESSION_SECRET=your-secret-key-here
 CLIENT_URL=http://localhost:3000
@@ -226,7 +250,7 @@ CLIENT_URL=http://localhost:3000
 
 ### Client (.env.local)
 ```
-NEXT_PUBLIC_API_URL=http://localhost:5000/api
+NEXT_PUBLIC_API_URL=http://localhost:8080/api
 ```
 
 ## 🚀 Deployment
@@ -254,16 +278,33 @@ Or deploy to Vercel/Netlify for automatic deployments.
 - Large product image
 - Full description
 - Price and availability status
-- Add to cart button
+- Quantity selector
+- Add to cart button with quantity
+
+### Shopping Cart
+- Slide-out cart drawer from header
+- Product list with images
+- Quantity controls (+/- buttons)
+- Remove item functionality
+- Total price calculation
+- Persistent cart (localStorage)
+- Empty cart state
 
 ### Login Page
 - Centered, elegant login form
+- Password visibility toggle (eye icon)
 - Demo credentials displayed
+- Loading states with skeletons
 - Smooth animations
+- Error handling with user-friendly messages
 
 ## 🎯 Future Enhancements
 
-- [ ] Shopping cart functionality
+- [x] Shopping cart functionality ✅
+- [x] Loading skeletons ✅
+- [x] Password visibility toggle ✅
+- [x] Protected routes ✅
+- [x] Error handling ✅
 - [ ] Checkout process
 - [ ] Payment integration
 - [ ] Product search and filtering
@@ -272,6 +313,9 @@ Or deploy to Vercel/Netlify for automatic deployments.
 - [ ] Email notifications
 - [ ] Order management
 - [ ] Admin dashboard
+- [ ] Wishlist functionality
+- [ ] Product categories
+- [ ] Order history
 
 ## 📄 License
 
@@ -290,5 +334,33 @@ Full-Stack Developer Assignment
 
 ---
 
-**Note**: This is a demonstration project. In production, implement proper password hashing (bcrypt), JWT tokens, rate limiting, and additional security measures.
+## 📦 Key Features Implemented
+
+### Shopping Cart
+- ✅ Add products to cart from product cards or modal
+- ✅ Update item quantities with +/- controls
+- ✅ Remove items from cart
+- ✅ View cart total (items count and price)
+- ✅ Persistent cart using localStorage
+- ✅ Beautiful slide-out cart drawer
+- ✅ Cart icon in header with quantity badge
+- ✅ Empty cart state
+
+### User Experience
+- ✅ Loading skeletons for all async operations
+- ✅ Toast notifications for user actions
+- ✅ Password visibility toggle in login form
+- ✅ Protected routes with automatic redirects
+- ✅ User-friendly error messages
+- ✅ Responsive design for all screen sizes
+- ✅ Smooth animations and transitions
+
+### Security
+- ✅ All product routes require authentication
+- ✅ Admin-only routes protected with RBAC
+- ✅ Session-based authentication
+- ✅ Password hashing with bcrypt
+- ✅ Secure cookie handling
+
+**Note**: This is a demonstration project. In production, consider implementing JWT tokens, rate limiting, CSRF protection, and additional security measures.
 
