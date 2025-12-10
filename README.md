@@ -82,7 +82,7 @@ cd server
 npm install
 
 # Create .env file
-cp .env.example .env
+cp .env.txt
 
 # Update .env with your MongoDB connection string
 # MONGO_URI=mongodb://localhost:27017/ecommerce
@@ -105,7 +105,7 @@ cd client
 npm install
 
 # Create .env file
-cp .env.example .env.local
+cp .env.txt
 
 # Update .env.local if needed
 # NEXT_PUBLIC_API_URL=http://localhost:8080/api
